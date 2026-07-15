@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>◈ CONCORD WATCH — Thalassia Prime Dome Command Console</title>
+  <meta name="description" content="Real-time biological & structural command console for monitoring the twelve underwater domes of Thalassia Prime during the Abyssal Surge Season.">
+  <!-- Google Fonts for sci-fi, bio-organic aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@200;400;500;700&display=swap" rel="stylesheet">
+  <!-- Link to stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="biotech-theme">
+  <!-- Ambient glow background elements -->
+  <div class="ambient-glow glow-cyan"></div>
+  <div class="ambient-glow glow-pink"></div>
+  
+  <div class="scanlines"></div>
+
+  <!-- Main Container -->
+  <div class="console-wrapper">
+    
+    <!-- Top Command Bar -->
+    <header class="command-bar">
+      <div class="brand-zone">
+        <span class="status-indicator-dot online"></span>
+        <h1 class="console-title"><span class="bullet">◈</span> CONCORD WATCH <span class="divider">|</span> <span class="subtitle">Dome Command Console</span></h1>
+      </div>
+      
+      <div class="global-telemetry">
+        <div class="telemetry-item" title="Season Surge Timer">
+          <span class="label">SURGE TIMELINE</span>
+          <span class="value countdown" id="season-clock">T-04:12:07</span>
+        </div>
+        <div class="telemetry-item alert-status" title="Active warnings across all domes">
+          <span class="label">ACTIVE ALERTS</span>
+          <span class="value critical-glow" id="active-alerts-count">3 ALERTS</span>
+        </div>
+        <div class="telemetry-item" title="Active Faction Perspective">
+          <span class="label">FACTION VIEW</span>
+          <span class="value text-gold" id="current-faction-view">Current Keepers</span>
+        </div>
+      </div>
+
+      <div class="console-utilities">
+        <button id="btn-audio-toggle" class="utility-btn" title="Toggle Sonar & Ambient Audio">
+          <span class="icon">🔊</span> AUDIO ON
+        </button>
+        <button id="btn-simulation-speed" class="utility-btn" title="Force simulation speed tick">
+          <span class="icon">⚡</span> TEST SURGE
+        </button>
+      </div>
+    </header>
+
+    <!-- Console Workspace -->
+    <div class="workspace-grid">
+      
+      <!-- Left Sidebar Navigation & Legend -->
+      <aside class="sidebar-panel glass-panel">
+        <div class="panel-header">
+          <span class="header-icon">🧭</span>
+          <h2>NAVIGATION</h2>
+        </div>
+        
+        <nav class="nav-menu">
+          <button class="nav-item active" data-tab="tab-dome-map">
+            <span class="nav-icon">🕸</span> DOME NETWORK MAP
+          </button>
+          <button class="nav-item" data-tab="tab-resource-hub">
+            <span class="nav-icon">⛊</span> RESOURCE REROUTING
+          </button>
+          <button class="nav-item" data-tab="tab-faction-protocols">
+            <span class="nav-icon">🛡</span> FACTION REGISTRY
+          </button>
+          <button class="nav-item" data-tab="tab-surge-log">
+            <span class="nav-icon">📉</span> SURGE LOGS
+          </button>
+        </nav>
+
+        <div class="legend-box">
+          <h3>SYSTEM STATUS</h3>
+          <ul class="legend-list">
+            <li>
+              <span class="legend-color color-stable"></span>
+              <span class="legend-name">Stable (Cyan)</span>
+            </li>
+            <li>
+              <span class="legend-color color-warning"></span>
+              <span class="legend-name">At Risk (Gold)</span>
+            </li>
+            <li>
+              <span class="legend-color color-critical"></span>
+              <span class="legend-name">Critical (Pink)</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="faction-quick-links">
+          <h3>ON-CALL TEAMS</h3>
+          <div class="faction-link-pill pill-luminaries">
+            <span class="dot"></span> Luminaries
+          </div>
+          <div class="faction-link-pill pill-wardens">
+            <span class="dot"></span> Deep Wardens
+          </div>
+          <div class="faction-link-pill pill-keepers">
+            <span class="dot"></span> Current Keepers
+          </div>
+        </div>
+
+        <!-- Simulation Control Box (Highly interactive addition for testing) -->
+        <div class="simulation-controller">
+          <h3>SIMULATOR CONTROLS</h3>
+          <div class="sim-actions">
+            <button id="btn-sim-surge" class="action-btn pink-btn">💥 Trigger Abyssal Surge</button>
+            <button id="btn-sim-heal" class="action-btn cyan-btn">🛡 Faction Reinforcement</button>
+            <button id="btn-sim-reset" class="action-btn text-btn">🔄 Reset Domes</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Work Area -->
+      <main class="main-content">
+        
+        <!-- Tab 1: Dome Map & Main Layout -->
+        <div id="tab-dome-map" class="tab-pane active">
+          <div class="two-column-layout">
+            
+            <!-- Dome Network Map Panel -->
+            <section class="map-panel glass-panel">
+              <div class="panel-header">
+                <span class="header-icon">🕸</span>
+                <h2>DOME NETWORK MAP (TRENCH DEPTH VIEW)</h2>
+                <div class="depth-marker">0m (Surface) &rarr; 4000m (Abyss)</div>
+              </div>
+              <div class="map-container">
+                <!-- SVG elements will draw interactive domes, links, and surge particles -->
+                <svg id="dome-map-svg" viewBox="0 0 800 550" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <!-- Glow filters -->
+                    <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation="6" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                    <filter id="glow-gold" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation="6" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                    <filter id="glow-pink" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation="8" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                    <linearGradient id="trench-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#0d3b47" stop-opacity="0.2" />
+                      <stop offset="100%" stop-color="#062028" stop-opacity="0.9" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Depth Lines -->
+                  <g class="depth-lines" stroke="#0d3b47" stroke-dasharray="4,4" opacity="0.3">
+                    <line x1="20" y1="137" x2="780" y2="137" />
+                    <line x1="20" y1="275" x2="780" y2="275" />
+                    <line x1="20" y1="412" x2="780" y2="412" />
+                    <text x="30" y="125" fill="#2FE8D9" font-size="10" font-family="Orbitron" opacity="0.7">ZONE I: BATHYAL (1,000m)</text>
+                    <text x="30" y="262" fill="#2FE8D9" font-size="10" font-family="Orbitron" opacity="0.7">ZONE II: ABYSSAL (2,500m)</text>
+                    <text x="30" y="400" fill="#2FE8D9" font-size="10" font-family="Orbitron" opacity="0.7">ZONE III: HADAL (4,000m)</text>
+                  </g>
+
+                  <!-- Connection links (rendered dynamically via JS) -->
+                  <g id="map-connections"></g>
+
+                  <!-- Dome nodes (rendered dynamically via JS) -->
+                  <g id="map-nodes"></g>
+
+                  <!-- Surge Front Line visualization -->
+                  <g id="surge-front-visual" opacity="0">
+                    <path id="surge-wave-path" d="M 0,0 C 200,50 400,-50 800,0 L 800,550 L 0,550 Z" fill="url(#trench-gradient)" opacity="0.1" />
+                    <line id="surge-warning-line" x1="0" y1="0" x2="800" y2="0" stroke="#FF6EC7" stroke-width="3" filter="url(#glow-pink)" />
+                  </g>
+                </svg>
+              </div>
+            </section>
+            
+            <!-- Live Dome Metrics Panel -->
+            <section class="metrics-panel glass-panel">
+              <div class="panel-header">
+                <span class="header-icon">📊</span>
+                <h2>LIVE METRICS &mdash; SELECTED: <span id="metrics-dome-name">DOME 5</span></h2>
+              </div>
+              
+              <div class="metrics-content">
+                <!-- Three Radial Gauges -->
+                <div class="radial-gauges-container">
+                  <!-- Gauge 1: Oxygen -->
+                  <div class="radial-gauge-item">
+                    <div class="svg-gauge-wrapper">
+                      <svg class="radial-gauge" viewBox="0 0 100 100">
+                        <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                        <circle class="gauge-fill" id="gauge-o2" cx="50" cy="50" r="40" stroke="#2FE8D9" />
+                      </svg>
+                      <div class="gauge-value-text"><span id="val-o2">85</span>%</div>
+                    </div>
+                    <span class="gauge-label">O₂ LEVEL</span>
+                  </div>
+
+                  <!-- Gauge 2: Hull Integrity -->
+                  <div class="radial-gauge-item">
+                    <div class="svg-gauge-wrapper">
+                      <svg class="radial-gauge" viewBox="0 0 100 100">
+                        <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                        <circle class="gauge-fill" id="gauge-hull" cx="50" cy="50" r="40" stroke="#FFD76A" />
+                      </svg>
+                      <div class="gauge-value-text"><span id="val-hull">92</span>%</div>
+                    </div>
+                    <span class="gauge-label">HULL INTEGRITY</span>
+                  </div>
+
+                  <!-- Gauge 3: Lumincore Output -->
+                  <div class="radial-gauge-item">
+                    <div class="svg-gauge-wrapper">
+                      <svg class="radial-gauge" viewBox="0 0 100 100">
+                        <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                        <circle class="gauge-fill" id="gauge-lumincore" cx="50" cy="50" r="40" stroke="#FF6EC7" />
+                      </svg>
+                      <div class="gauge-value-text"><span id="val-lumincore">78</span>%</div>
+                    </div>
+                    <span class="gauge-label">LUMINCORE algae</span>
+                  </div>
+                </div>
+
+                <!-- Secondary Dome Telemetry -->
+                <div class="dome-meta-info">
+                  <div class="meta-row">
+                    <span class="meta-label"><span class="bullet coral">◈</span> PHOTON SPORES:</span>
+                    <span class="meta-value" id="val-spores">4,120</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label"><span class="bullet cyan">◈</span> RESERVE OXYGEN:</span>
+                    <span class="meta-value" id="val-reserve-o2">2h 40m</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label"><span class="bullet pink">◈</span> FACTION ON-CALL:</span>
+                    <span class="meta-value text-gold" id="val-faction">Deep Wardens</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label"><span class="bullet">◈</span> CURRENT DEPTH:</span>
+                    <span class="meta-value" id="val-depth">2,450m</span>
+                  </div>
+                </div>
+
+                <!-- Quick Reroute Shortcut Button -->
+                <div class="metrics-action">
+                  <button id="btn-quick-reroute" class="btn-primary-action animate-pulse-border">
+                    <span class="btn-icon">▶</span> REROUTE RESOURCES
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Bottom Grid: Forecast Timeline & Alert Feed -->
+          <div class="two-column-layout layout-bottom">
+            
+            <!-- Surge Forecast Panel -->
+            <section class="forecast-panel glass-panel">
+              <div class="panel-header">
+                <span class="header-icon">📈</span>
+                <h2>SURGE FORECAST TIMELINE</h2>
+              </div>
+              <div class="chart-container">
+                <!-- SVG-based line chart for pressure trends -->
+                <svg id="pressure-chart-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+                  <!-- Background grid -->
+                  <g class="chart-grid" stroke="#0d3b47" stroke-opacity="0.3" stroke-width="1">
+                    <line x1="0" y1="50" x2="600" y2="50" />
+                    <line x1="0" y1="100" x2="600" y2="100" />
+                    <line x1="0" y1="150" x2="600" y2="150" />
+                    <line x1="100" y1="0" x2="100" y2="200" />
+                    <line x1="200" y1="0" x2="200" y2="200" />
+                    <line x1="300" y1="0" x2="300" y2="200" />
+                    <line x1="400" y1="0" x2="400" y2="200" />
+                    <line x1="500" y1="0" x2="500" y2="200" />
+                  </g>
+                  
+                  <!-- Area/Line graph representing Trench Pressure -->
+                  <path id="chart-area-path" fill="url(#trench-gradient)" opacity="0.3" d="" />
+                  <path id="chart-line-path" fill="none" stroke="#2FE8D9" stroke-width="2.5" filter="url(#glow-cyan)" d="" />
+                  
+                  <!-- Dotted indicator line for current time -->
+                  <line id="chart-indicator-line" x1="450" y1="0" x2="450" y2="200" stroke="#FFD76A" stroke-width="1.5" stroke-dasharray="4,2" />
+                  
+                  <!-- Alert Peak Threshold (Surge Risk) -->
+                  <line x1="0" y1="160" x2="600" y2="160" stroke="#FF6EC7" stroke-dasharray="8,4" stroke-opacity="0.7" />
+                  <text x="10" y="152" fill="#FF6EC7" font-size="9" font-family="Orbitron" opacity="0.8">CRITICAL CRUSH PRESSURE THRESHOLD (180 MPa)</text>
+
+                  <!-- Timeline labels -->
+                  <text x="445" y="190" fill="#FFD76A" font-size="9" font-family="Orbitron" text-anchor="end">CURRENT</text>
+                  <text x="520" y="25" fill="#FF6EC7" font-size="9" font-family="Orbitron" text-anchor="middle">SURGE PEAK (EST)</text>
+                  <circle cx="520" cy="165" r="4" fill="#FF6EC7" filter="url(#glow-pink)" />
+                </svg>
+              </div>
+              <div class="forecast-meta">
+                <span class="info"><span class="bullet cyan">●</span> Normal Trench Pressure: 40-100 MPa</span>
+                <span class="info warn"><span class="bullet pink">●</span> Current Pressure: <span id="current-pressure-val">102</span> MPa</span>
+              </div>
+            </section>
+
+            <!-- Alert Feed Panel -->
+            <section class="alert-panel glass-panel">
+              <div class="panel-header">
+                <span class="header-icon">⚠</span>
+                <h2>LIVE ALERT FEED</h2>
+                <div class="alert-filters">
+                  <button class="filter-btn active" data-filter="all">ALL</button>
+                  <button class="filter-btn" data-filter="critical">CRITICAL</button>
+                  <button class="filter-btn" data-filter="warning">WARNINGS</button>
+                  <button class="filter-btn" data-filter="resolved">RESOLVED</button>
+                </div>
+              </div>
+              
+              <div class="alert-feed-container" id="alert-feed-list">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- Tab 2: Resource Hub (Detailed Reroute) -->
+        <div id="tab-resource-hub" class="tab-pane">
+          <section class="glass-panel resource-panel">
+            <div class="panel-header">
+              <span class="header-icon">⛊</span>
+              <h2>PHOTON SPORE & OXYGEN REDISTRIBUTION TERMINAL</h2>
+            </div>
+            
+            <div class="resource-terminal-grid">
+              
+              <!-- Source Selection -->
+              <div class="terminal-card">
+                <h3>1. SELECT SOURCE DOME</h3>
+                <p class="card-desc">Transfer resources ONLY from stable domes (Cyan) to prevent overloading.</p>
+                <div class="dome-selector-list" id="source-dome-list">
+                  <!-- Dynamically populated stable domes -->
+                </div>
+                <div class="selected-dome-stats" id="source-dome-summary">
+                  <div class="summary-placeholder">No source selected</div>
+                </div>
+              </div>
+
+              <!-- Transfer Flow Controls -->
+              <div class="terminal-card transfer-controls-card">
+                <h3>2. TRANSFER INTERFACE</h3>
+                
+                <div class="form-group">
+                  <label>SELECT RESOURCE TYPE</label>
+                  <div class="resource-toggle-buttons">
+                    <button class="res-toggle-btn active" data-resource="spores">
+                      <span class="icon">✨</span> PHOTON SPORES
+                    </button>
+                    <button class="res-toggle-btn" data-resource="oxygen">
+                      <span class="icon">🫧</span> OXYGEN RESERVES
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>TRANSFER AMOUNT</label>
+                  <div class="slider-container">
+                    <input type="range" id="transfer-amount-slider" min="100" max="2000" step="50" value="500">
+                    <div class="slider-readout">
+                      <span id="slider-val">500</span> <span id="slider-unit">Spores</span>
+                    </div>
+                  </div>
+                  <div class="preset-buttons">
+                    <button class="preset-btn" data-val="250">250</button>
+                    <button class="preset-btn" data-val="500">500</button>
+                    <button class="preset-btn" data-val="1000">1000</button>
+                    <button class="preset-btn" data-val="max">MAX</button>
+                  </div>
+                </div>
+
+                <div class="transfer-arrow-icon">⬇</div>
+
+                <button id="btn-execute-transfer" class="btn-execute-action" disabled>
+                  INITIATE SECURE REDISTRIBUTION
+                </button>
+              </div>
+
+              <!-- Target Selection -->
+              <div class="terminal-card">
+                <h3>3. SELECT TARGET DOME</h3>
+                <p class="card-desc">Prioritize domes in At Risk (Gold) or Critical (Pink) status.</p>
+                <div class="dome-selector-list" id="target-dome-list">
+                  <!-- Dynamically populated target domes -->
+                </div>
+                <div class="selected-dome-stats" id="target-dome-summary">
+                  <div class="summary-placeholder">No target selected</div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="recent-transfers-log">
+              <h3>SECURE ROUTING LOGS</h3>
+              <div class="routing-log-table-wrapper">
+                <table class="routing-table">
+                  <thead>
+                    <tr>
+                      <th>TIMESTAMP</th>
+                      <th>SOURCE</th>
+                      <th>TARGET</th>
+                      <th>RESOURCE ROUTED</th>
+                      <th>STATUS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transfer-log-body">
+                    <tr class="empty-row">
+                      <td colspan="5">No redistribution logs logged this season.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Tab 3: Faction Protocols -->
+        <div id="tab-faction-protocols" class="tab-pane">
+          <section class="glass-panel faction-detail-panel">
+            <div class="panel-header">
+              <span class="header-icon">🛡</span>
+              <h2>THE CONCORD FACTIONS REGISTRY</h2>
+            </div>
+            
+            <div class="factions-layout">
+              <!-- Faction 1: Luminaries -->
+              <div class="faction-card bio-organic-border">
+                <div class="faction-header color-luminaries">
+                  <span class="fac-icon">🧬</span>
+                  <h3>The Luminaries</h3>
+                </div>
+                <div class="faction-body">
+                  <p class="faction-desc">Bio-engineers who cultivate the Lumincore algae reactors that light and power every dome. They maintain biological life-support cycles and manage bioluminescent crop production.</p>
+                  <h4>PRIMARY RESPONSIBILITY:</h4>
+                  <ul>
+                    <li>Cultivate algae spores to sustain Oxygen cycles.</li>
+                    <li>Nurture Lumincore bioluminescent reactors under pressure.</li>
+                  </ul>
+                  <div class="faction-status-gauge">
+                    <span>REACTOR HARVEST RATE:</span>
+                    <span class="text-glow-cyan">88% (Nominal)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Faction 2: Deep Wardens -->
+              <div class="faction-card bio-organic-border">
+                <div class="faction-header color-wardens">
+                  <span class="fac-icon">🧱</span>
+                  <h3>The Deep Wardens</h3>
+                </div>
+                <div class="faction-body">
+                  <p class="faction-desc">Structural engineers and deep-sea defenders who reinforce reef-alloy hulls against crushing pressure. They use bio-mineral sprays to heal structural stress lines before failure.</p>
+                  <h4>PRIMARY RESPONSIBILITY:</h4>
+                  <ul>
+                    <li>Apply reef-alloy bio-mineral sealants.</li>
+                    <li>Brace bulkheads against Abyssal Surge shocks.</li>
+                  </ul>
+                  <div class="faction-status-gauge">
+                    <span>HULL BRACING READINESS:</span>
+                    <span class="text-glow-gold">73% (Sustained)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Faction 3: Current Keepers -->
+              <div class="faction-card bio-organic-border">
+                <div class="faction-header color-keepers">
+                  <span class="fac-icon">◈</span>
+                  <h3>The Current Keepers</h3>
+                </div>
+                <div class="faction-body">
+                  <p class="faction-desc">Navigators and resource managers who route power grid pathways, oxygen supplies, and coordinate Photon Spore transactions across the trench domes network.</p>
+                  <h4>PRIMARY RESPONSIBILITY:</h4>
+                  <ul>
+                    <li>Balance resource reserves across the Grid.</li>
+                    <li>Track pressure forecasts and sound evacuation warnings.</li>
+                  </ul>
+                  <div class="faction-status-gauge">
+                    <span>COMMUNICATION GRID UPTIME:</span>
+                    <span class="text-glow-cyan">99.8% (Active)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faction Operational Protocol Simulator -->
+            <div class="protocols-box">
+              <h3>EMERGENCY PROTOCOLS & COMMAND OVERRIDES</h3>
+              <div class="protocol-controls-grid">
+                <div class="protocol-card">
+                  <h4>💡 Bio-Core Spore Stimulation</h4>
+                  <p>Command Luminaries to stimulate algae reactors. Increases Lumincore output by +15% but consumes 300 Photon Spores.</p>
+                  <button id="btn-proto-luminaries" class="protocol-action-btn">EXECUTE OVERRIDE</button>
+                </div>
+                <div class="protocol-card">
+                  <h4>🏗 Reef-Alloy Structural Repair</h4>
+                  <p>Order Deep Wardens to apply bio-mineral sealant. Repairs Hull Integrity by +20% but consumes 500 Photon Spores.</p>
+                  <button id="btn-proto-wardens" class="protocol-action-btn">EXECUTE OVERRIDE</button>
+                </div>
+                <div class="protocol-card">
+                  <h4>🔋 Grid Overload Bypass</h4>
+                  <p>Instruct Current Keepers to redirect secondary generators. Instantly raises oxygen level by +10% for all domes but weakens deep dome hull integrity (-5% to D8-D12).</p>
+                  <button id="btn-proto-keepers" class="protocol-action-btn">EXECUTE OVERRIDE</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Tab 4: Surge Logs -->
+        <div id="tab-surge-log" class="tab-pane">
+          <section class="glass-panel logs-panel">
+            <div class="panel-header">
+              <span class="header-icon">📉</span>
+              <h2>HISTORICAL SURGE LOGS & DEPTH TRENDS</h2>
+            </div>
+            
+            <div class="logs-intro">
+              <p>Historical trends help predict the duration and frequency of Abyssal Surges in the trench. Below is the record of occurrences, intensity peaks, and recovery metrics recorded during the current Season of the Abyssal Surge.</p>
+            </div>
+
+            <div class="trend-grid">
+              <div class="trend-stat-card">
+                <span class="stat-number text-glow-pink">3</span>
+                <span class="stat-label">RECORDED SURGES THIS SEASON</span>
+              </div>
+              <div class="trend-stat-card">
+                <span class="stat-number text-glow-gold">142 MPa</span>
+                <span class="stat-label">MAX PRESSURE RECORDED</span>
+              </div>
+              <div class="trend-stat-card">
+                <span class="stat-number text-glow-cyan">4,000m</span>
+                <span class="stat-label">MAX IMPACT ZONE DEPTH</span>
+              </div>
+              <div class="trend-stat-card">
+                <span class="stat-number text-glow-cyan">100%</span>
+                <span class="stat-label">RECOVERY UPTIME</span>
+              </div>
+            </div>
+
+            <div class="historical-logs-table-wrapper">
+              <table class="historical-table">
+                <thead>
+                  <tr>
+                    <th>SURGE CODE</th>
+                    <th>PEAK PRESSURE</th>
+                    <th>IMPACTED DOMES</th>
+                    <th>FACTION ON-CALL RESPONDER</th>
+                    <th>CASUALTIES / LOSSES</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Surge Alpha-1</td>
+                    <td>112 MPa</td>
+                    <td>D10, D11, D12</td>
+                    <td>Deep Wardens</td>
+                    <td>0 (Reef-alloy hulls held)</td>
+                    <td><span class="status-resolved">✓ RESOLVED</span></td>
+                  </tr>
+                  <tr>
+                    <td>Surge Beta-2</td>
+                    <td>128 MPa</td>
+                    <td>D5, D6, D8, D9</td>
+                    <td>Luminaries</td>
+                    <td>0 (Temporary reactor blackout)</td>
+                    <td><span class="status-resolved">✓ RESOLVED</span></td>
+                  </tr>
+                  <tr>
+                    <td>Surge Gamma-3</td>
+                    <td>135 MPa</td>
+                    <td>D2, D3, D5</td>
+                    <td>Current Keepers</td>
+                    <td>0 (Algae oxygen depletion managed)</td>
+                    <td><span class="status-resolved">✓ RESOLVED</span></td>
+                  </tr>
+                  <tr class="active-row">
+                    <td>Surge Delta-4 (Incoming)</td>
+                    <td>Est. 175 MPa</td>
+                    <td>D5, D6, D11, D12 (High Threat)</td>
+                    <td>All Factions Active</td>
+                    <td>TBD - Impending peak in <span id="surge-log-timer">04:12:07</span></td>
+                    <td><span class="status-active pulsing-text">⚡ INCOMING</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+      </main>
+
+    </div>
+
+    <!-- Alert Modal / Popup Overlay for resource routing success and simulation occurrences -->
+    <div class="modal-overlay" id="transfer-modal">
+      <div class="modal-content glass-panel bio-organic-border">
+        <h3 id="modal-title"><span class="bullet cyan">◈</span> ROUTING CONFIRMED</h3>
+        <div class="modal-body-content">
+          <p id="modal-message">Successfully routed 500 Photon Spores from Dome 1 to Dome 5.</p>
+          <div class="modal-decor-graphic">
+            <span class="transfer-beam"></span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="modal-close-btn" id="btn-close-modal">DISMISS SYSTEM LOG</button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- Audio Synthesis Script (Web Audio API) -->
+  <script>
+    // Simple Web Audio Synthesizer for high-tech bio-organic sound effects without external files.
+    // Extremely effective for interactive hackathon prototypes.
+    class BioSynth {
+      constructor() {
+        this.ctx = null;
+        this.ambientOsc = null;
+        this.ambientGain = null;
+        this.isPlayingAmbient = false;
+      }
+      
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+      }
+
+      playSonar() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        // Soft sonar beep
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now); // high ping
+        osc.frequency.exponentialRampToValueAtTime(110, now + 1.2); // sweep down
+        
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.3);
+      }
+
+      playClick() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        // High click sound
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1500, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+        
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playTransfer() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(220, now);
+        osc1.frequency.linearRampToValueAtTime(660, now + 0.4);
+        
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(440, now);
+        osc2.frequency.linearRampToValueAtTime(880, now + 0.4);
+        
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.5);
+        osc2.stop(now + 0.5);
+      }
+
+      playAlarm() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = 'sawtooth';
+        // Warbling warning tone
+        osc.frequency.setValueAtTime(330, now);
+        osc.frequency.linearRampToValueAtTime(440, now + 0.25);
+        osc.frequency.linearRampToValueAtTime(330, now + 0.5);
+        
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+
+      startAmbientDrone() {
+        this.init();
+        if (this.isPlayingAmbient) return;
+        
+        try {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          
+          const now = this.ctx.currentTime;
+          this.ambientOsc = this.ctx.createOscillator();
+          this.ambientGain = this.ctx.createGain();
+          
+          // Deep ocean rumbling hum
+          this.ambientOsc.type = 'sine';
+          this.ambientOsc.frequency.setValueAtTime(55, now); // A1 note deep hum
+          
+          this.ambientGain.gain.setValueAtTime(0.02, now);
+          
+          this.ambientOsc.connect(this.ambientGain);
+          this.ambientGain.connect(this.ctx.destination);
+          
+          this.ambientOsc.start(now);
+          this.isPlayingAmbient = true;
+        } catch (e) {
+          console.error("Ambient audio could not start", e);
+        }
+      }
+
+      stopAmbientDrone() {
+        if (this.ambientOsc && this.isPlayingAmbient) {
+          this.ambientOsc.stop();
+          this.isPlayingAmbient = false;
+        }
+      }
+    }
+
+    const synth = new BioSynth();
+  </script>
+  
+  <!-- Main application script -->
+  <script src="app.js"></script>
+</body>
+</html>
